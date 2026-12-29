@@ -1,0 +1,15 @@
+# JurIA
+
+> Asistente jurídico con IA para abogados y estudios de Argentina: plazos procesales con feriados y plazo de gracia, liquidación de intereses (BNA, BCRA, CER, UVA) y análisis de escritos PDF.
+
+Desarrollado por LABStudio.pna (Paraná, Entre Ríos, Argentina).
+
+## Páginas principales
+- Landing: https://labstudiopna.github.io/JurIA/
+- Aplicación / Agente: https://labstudiopna.github.io/JurIA/agente-juria.html
+- Guía Completa: https://labstudiopna.github.io/JurIA/guia-completa.html
+- Términos y Privacidad: https://labstudiopna.github.io/JurIA/terminos.html
+
+## Contacto
+- Email: labstudio.pna@gmail.com
+- Web estudio: https://labstudiopna.github.io/
