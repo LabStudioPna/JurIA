@@ -7,17 +7,29 @@
 
   const CFG = {"name": "JurIA", "accent": "#8E2A42", "accent2": "#6E1D30", "wa": "https://wa.me/5493435344597?text=Hola%2C%20necesito%20ayuda%20con%20JurIA", "welcome": "¡Hola! Soy el Agente 24/7 de JurIA. Preguntame sobre cálculo de intereses, plazos procesales con feriados, análisis de escritos PDF o secreto profesional.", "chips": ["Plazos procesales y gracia", "Liquidación de intereses", "Analizador de escritos PDF", "¿Cómo instalo la App?"], "fallback": "Podés abrir el Agente Jurídico, leer la Guía Completa o escribirnos por WhatsApp (+54 9 3435 344597) o a labstudio.pna@gmail.com.", "kb": [{"k": ["plazo", "feriado", "gracia", "habil", "vencimiento", "prescripcion"], "a": "Calcula plazos procesales en días hábiles o corridos descontando feriados nacionales, feria judicial y las 2 primeras horas de plazo de gracia (determinístico, sin IA)."}, {"k": ["interes", "liquidacion", "tasa", "bna", "bcra", "cer", "uva"], "a": "Actualiza créditos entre dos fechas con tu tasa mensual exacta o tasas de referencia (activa BNA, pasiva BCRA, CER, UVA)."}, {"k": ["escrito", "demanda", "contrato", "pdf", "sentencia", "modelo", "cliente"], "a": "Subí demandas, contratos o sentencias en PDF para obtener síntesis, puntos fuertes/débiles, redline de cláusulas, borradores de escritos y traductor llano para WhatsApp del cliente."}, {"k": ["instalar", "app", "pwa", "celular", "android", "iphone"], "a": "Tocá '📲 App' arriba en este chat para instalar JurIA en tu celular o estudio y analizar cédulas desde tribunales."}, {"k": ["privacidad", "secreto", "datos", "terminos", "contacto", "mail"], "a": "Tus expedientes corren en tu navegador resguardando el secreto profesional y podés respaldar en tu propio Google Sheets. Consultas: +54 9 3435 344597 o labstudio.pna@gmail.com."}]};
   const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-  let deferredPrompt = null;
+  const isIOS = (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) && !window.MSStream;
+  let deferredPrompt = window.__labDeferredPrompt || null;
 
   // 1. Service Worker (PWA)
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
     });
   }
 
-  window.addEventListener("beforeinstallprompt", (e) => {
+  
+  window.addEventListener("lab-pwa-ready", () => {
+    if (window.__labDeferredPrompt) {
+      deferredPrompt = window.__labDeferredPrompt;
+      document.querySelectorAll("[data-install-pwa], #landingInstallPwaBtn, #installPwaBtn, #appInstallPwaBtn, #campoPwaBtn").forEach((b) => {
+        if (b) b.style.display = "inline-flex";
+      });
+    }
+  });
+  if (window.__labDeferredPrompt) {
+    deferredPrompt = window.__labDeferredPrompt;
+  }
+window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredPrompt = e;
     document.querySelectorAll("[data-install-pwa], #landingInstallPwaBtn, #installPwaBtn").forEach((b) => {
